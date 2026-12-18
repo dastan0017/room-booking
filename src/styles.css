@@ -1,0 +1,700 @@
+/*
+ * One stylesheet, organised top-down: tokens, base, shared controls, page,
+ * the day sheet, dialog and form, demo panel.
+ *
+ * The day sheet is the centrepiece: a ruled planner page where time runs down
+ * the left edge and bookings sit on the lines as solid blocks.
+ */
+
+:root {
+  --page: #edf0f5;
+  --paper: #ffffff;
+  --ink: #16203a;
+  --muted: #566074;
+  --rule: #e6e9f0;
+  --rule-strong: #c8cfdb;
+  --accent: #2346d1;
+  --accent-strong: #1a36a8;
+  --accent-tint: #e5ebff;
+  --now: #c2255c;
+  --danger: #b3261e;
+  --danger-tint: #fdecea;
+  --warning-tint: #fff3d1;
+  --neutral-tint: #eef1f5;
+
+  /* Height of one 30-minute row; also the minimum touch target. */
+  --row: 3.25rem;
+  --scale-width: 3.75rem;
+  --radius: 6px;
+
+  font-family: 'Golos Text Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  flex: none;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.button:disabled {
+  color: var(--muted);
+  background: var(--neutral-tint);
+  cursor: not-allowed;
+}
+
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.button--primary:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.button--primary[aria-busy='true'] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.button--danger:hover:not(:disabled) {
+  border-color: #8f1d17;
+  background: #8f1d17;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: rgb(22 32 58 / 0.08);
+}
+
+.icon-button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.icon-button--outlined {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+}
+
+.icon-button--danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+/* ---------- Banners and states ---------- */
+
+.banner {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--neutral-tint);
+  font-size: 0.9375rem;
+}
+
+.banner--warning {
+  background: var(--warning-tint);
+}
+
+.banner--danger {
+  background: var(--danger-tint);
+  color: #7a1712;
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.state__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 10;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  translate: -50% 0;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+
+.notice[data-visible='false'] {
+  opacity: 0;
+  translate: -50% 0.5rem;
+  pointer-events: none;
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 2rem 1rem 1.5rem;
+}
+
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page__title {
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.page__lede {
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+.date-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.date-nav__input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: 14rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.day__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.day__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.day__title::first-letter {
+  text-transform: uppercase;
+}
+
+.day__tag {
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  vertical-align: 0.1em;
+}
+
+.day__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.day__summary {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* ---------- The day sheet ---------- */
+
+.sheet {
+  display: grid;
+  grid-template-columns: var(--scale-width) minmax(0, 1fr);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.sheet__time {
+  display: block;
+  height: var(--row);
+  padding: 0.3rem 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sheet__time--hour {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Ruled lines are a background, independent of what sits on them:
+   a firm line on the hour, a faint one on the half hour. */
+.sheet__track {
+  position: relative;
+  min-height: calc(18 * var(--row));
+  border-left: 1px solid var(--rule-strong);
+  background-image:
+    linear-gradient(var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size:
+    100% calc(var(--row) * 2),
+    100% var(--row);
+}
+
+.sheet__segments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet__segment {
+  /* flow-root keeps a child's margin inside the row instead of pushing the row down. */
+  display: flow-root;
+  height: calc(var(--rows) * var(--row));
+}
+
+.sheet--loading .sheet__track {
+  animation: sheet-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes sheet-pulse {
+  to {
+    background-color: var(--neutral-tint);
+  }
+}
+
+.sheet__now {
+  position: absolute;
+  top: calc(var(--rows) * var(--row));
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--now);
+  pointer-events: none;
+}
+
+.sheet__now-label {
+  position: absolute;
+  right: 0.4rem;
+  top: -0.7rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--now);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.slot--free {
+  cursor: pointer;
+}
+
+.slot__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent);
+  font-weight: 500;
+  opacity: 0;
+}
+
+.slot--free:hover,
+.slot--free:focus-visible {
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+
+.slot--free:hover .slot__action,
+.slot--free:focus-visible .slot__action {
+  opacity: 1;
+}
+
+.slot--free:focus-visible {
+  outline-offset: -2px;
+}
+
+/* No hover on touch screens: keep the affordance visible. */
+@media (hover: none) {
+  .slot__action {
+    opacity: 1;
+  }
+}
+
+.slot--past {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(22 32 58 / 0.06) 7px 8px
+  );
+}
+
+.booking {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  height: calc(100% - 5px);
+  margin: 3px 6px 2px;
+  padding: 0.1rem 0.15rem 0.1rem 0.75rem;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  overflow: hidden;
+}
+
+.booking__info {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  min-width: 0;
+  padding-top: 0.6rem;
+  line-height: 1.3;
+}
+
+.booking__time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.booking__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.booking__title--empty {
+  color: var(--muted);
+}
+
+.booking__flag {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.booking__actions {
+  display: flex;
+  flex: none;
+}
+
+.booking--started {
+  border-left-color: var(--rule-strong);
+  background: var(--neutral-tint);
+  color: var(--muted);
+}
+
+/* ---------- Dialog and form ---------- */
+
+.dialog {
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 4rem rgb(22 32 58 / 0.3);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgb(22 32 58 / 0.45);
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0 1.25rem;
+}
+
+.dialog__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.form__date {
+  color: var(--muted);
+}
+
+.form__date::first-letter {
+  text-transform: uppercase;
+}
+
+/* Always in the DOM so screen readers announce what appears inside. */
+.form__alert-slot:empty {
+  display: none;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-weight: 500;
+}
+
+.field__optional {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.field__error,
+.field__hint {
+  min-height: 1.3rem;
+  font-size: 0.875rem;
+}
+
+.field__error {
+  color: var(--danger);
+}
+
+.field__hint {
+  color: var(--muted);
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+/* ---------- Demo panel ---------- */
+
+.demo {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.demo summary {
+  width: fit-content;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.demo[open] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demo__message {
+  min-height: 1.4rem;
+  color: var(--ink);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 30rem) {
+  :root {
+    --scale-width: 3.25rem;
+  }
+
+  .page {
+    padding-top: 1.25rem;
+  }
+
+  .page__title {
+    font-size: 1.625rem;
+  }
+
+  .page__header .button {
+    width: 100%;
+  }
+
+  .form__actions .button {
+    flex: 1 1 auto;
+  }
+
+  .demo__actions .button {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
