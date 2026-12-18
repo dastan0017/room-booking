@@ -43,3 +43,18 @@ export function toDateKey(date: Date): string {
 export function minutesOfDay(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
+
+/** Local midnight of a YYYY-MM-DD key, or null if the key is not a real date. */
+export function fromDateKey(key: string): Date | null {
+  const match = DATE_PATTERN.exec(key);
+  if (!match || !isValidDateKey(key)) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+/** Moves a date key by whole days: ("2026-12-31", 1) -> "2027-01-01". */
+export function shiftDateKey(key: string, days: number): string {
+  const date = fromDateKey(key);
+  if (!date) return key;
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+}
