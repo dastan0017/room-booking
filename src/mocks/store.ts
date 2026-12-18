@@ -17,12 +17,14 @@ export function createMemoryStore(initial: readonly Booking[] = []): BookingStor
   };
 }
 
+export const STORAGE_KEY = 'room-booking:bookings';
+
 /**
  * Keeps bookings in localStorage and re-reads them on every request. Two tabs
  * therefore share one "server", which makes a genuine 409 easy to reproduce:
  * book a slot in one tab, then submit a stale form in the other.
  */
-export function createLocalStorageStore(key = 'room-booking:bookings'): BookingStore {
+export function createLocalStorageStore(key = STORAGE_KEY): BookingStore {
   return {
     read() {
       try {

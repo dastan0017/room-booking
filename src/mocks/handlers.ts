@@ -13,8 +13,15 @@ import { hasStarted, isValidDateKey, validateBooking } from '../domain';
 import type { Booking, BookingInput, BookingIssue } from '../domain';
 import type { BookingStore } from './store';
 
+/** Switches the demo panel flips to provoke failures. */
+export type MockFaults = {
+  /** When set, the next list request answers 500 and the flag clears itself. */
+  failNextList: boolean;
+};
+
 export type MockApiOptions = {
   store: BookingStore;
+  faults?: MockFaults;
   /** The server's clock. Injected so tests can freeze it. */
   now?: () => Date;
   /** Artificial latency, so loading and submitting states are visible. */
@@ -96,6 +103,7 @@ async function readJson(request: Request): Promise<unknown> {
 
 export function createBookingHandlers({
   store,
+  faults,
   now = () => new Date(),
   delayMs = 0,
   createId = () => crypto.randomUUID(),
@@ -109,6 +117,10 @@ export function createBookingHandlers({
   return [
     http.get(collection, async ({ request }) => {
       await wait();
+      if (faults?.failNextList) {
+        faults.failNextList = false;
+        return new HttpResponse(null, { status: 500 });
+      }
       const date = new URL(request.url).searchParams.get('date');
       if (date === null || !isValidDateKey(date)) {
         return fail(422, {
