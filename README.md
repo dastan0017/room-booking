@@ -2,7 +2,8 @@
 
 Тестовое задание: интерфейс бронирования одной переговорной в течение рабочего дня (09:00–18:00).
 
-- Демо: _ссылка появится после деплоя_
+- Демо: https://dastan-room-booking.netlify.app
+- Репозиторий: https://github.com/dastan0017/room-booking
 - Стек: React 19, TypeScript (strict), Vite, TanStack Query, MSW, Vitest, Testing Library
 
 ## Запуск
