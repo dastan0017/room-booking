@@ -175,6 +175,16 @@ describe('validateBooking', () => {
   });
 });
 
+describe('title', () => {
+  it('is optional and limited to 80 characters', () => {
+    const base = input('10:00', '11:00');
+    expect(codes({ ...base, title: 'x'.repeat(80) })).toEqual([]);
+    expect(validateBooking({ ...base, title: 'x'.repeat(81) }, { now: NOW, existing: [] })).toEqual([
+      { code: 'TITLE_TOO_LONG', field: 'title' },
+    ]);
+  });
+});
+
 describe('findConflict', () => {
   it('skips stored bookings with unreadable times instead of throwing', () => {
     const broken = [booking('x', 'oops', '11:00')];

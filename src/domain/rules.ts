@@ -17,9 +17,11 @@ export const BOOKING_RULES = {
   maxDuration: 120,
   /** Assumption: times snap to a 30-minute grid. Change here to allow e.g. 15. */
   step: 30,
+  /** Not in the brief: a sanity limit so a title cannot grow without bound. */
+  titleMaxLength: 80,
 } as const;
 
-export type BookingField = 'date' | 'start' | 'end';
+export type BookingField = 'date' | 'start' | 'end' | 'title';
 
 export type BookingIssueCode =
   | 'INVALID_DATE'
@@ -31,6 +33,7 @@ export type BookingIssueCode =
   | 'TOO_LONG'
   | 'DATE_IN_PAST'
   | 'START_IN_PAST'
+  | 'TITLE_TOO_LONG'
   | 'CONFLICT';
 
 /**
@@ -87,7 +90,11 @@ export function hasStarted(booking: Pick<Booking, 'date' | 'start'>, now: Date):
  */
 export function validateBooking(input: BookingInput, context: ValidationContext): BookingIssue[] {
   const issues: BookingIssue[] = [];
-  const { dayStart, dayEnd, minDuration, maxDuration, step } = BOOKING_RULES;
+  const { dayStart, dayEnd, minDuration, maxDuration, step, titleMaxLength } = BOOKING_RULES;
+
+  if (input.title !== undefined && input.title.trim().length > titleMaxLength) {
+    issues.push({ code: 'TITLE_TOO_LONG', field: 'title' });
+  }
 
   const dateIsValid = isValidDateKey(input.date);
   if (!dateIsValid) issues.push({ code: 'INVALID_DATE', field: 'date' });
